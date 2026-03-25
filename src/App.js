@@ -1,4 +1,4 @@
-import { use, useEffect, useState } from "react";
+import { useState } from "react";
 import { SelectedMovie } from "./Components/SelectedMovie";
 import { MovieList } from "./Components/MovieList";
 import { WatchedSummary } from "./Components/WatchedSummary";
@@ -72,7 +72,6 @@ export default function App() {
 
   const [query, setQuery] = useState("");
   const [selectedID, setSelectedID] = useState(null);
-  const [userRating, setUserRating] = useState(0);
 
   const { movies, isLoading, error } = useMovies(query);
 
@@ -82,7 +81,7 @@ export default function App() {
 
   function handleWatched(movie) {
     const inList = watched.some(
-      (seenMovie) => seenMovie.imdbID === movie.imdbID
+      (seenMovie) => seenMovie.imdbID === movie.imdbID,
     );
     inList
       ? alert("that movie has been watched")
@@ -96,47 +95,51 @@ export default function App() {
   return (
     <>
       <NavBar>
-        <Logo />
-        <Search query={query} setQuery={setQuery} />
-        <NumRes movies={movies} />
-      </NavBar>
-      <Main>
-        {/* <MoviesBox movies={movies} /> <WatchedBox /> */}
-        <Box>
-          {isLoading && <Loader />}
-          {!isLoading && !error && (
-            <>
-              <ToggleButton Action={setIsOpen1}>
-                {isOpen1 ? "–" : "+"}
-              </ToggleButton>
-              {isOpen1 && (
-                <MovieList movies={movies} setSelectedID={setSelectedID} />
-              )}
-            </>
-          )}
-
-          {error && <ErrorMessage message={error} />}
-        </Box>
-        <Box>
-          <ToggleButton Action={setIsOpen2}>{isOpen2 ? "–" : "+"}</ToggleButton>
-          {isOpen2 &&
-            (selectedID ? (
-              <SelectedMovie
-                id={selectedID}
-                onCloseMovie={handleCloseMovie}
-                handleWatched={handleWatched}
-                setUserRating={setUserRating}
-                userRating={userRating}
-              />
-            ) : (
+          <Logo />
+          <Search query={query} setQuery={setQuery} />
+          <NumRes movies={movies} />
+        </NavBar>
+        <Main>
+          {/* <MoviesBox movies={movies} /> <WatchedBox /> */}
+          <Box>
+            {isLoading && <Loader />}
+            {!isLoading && !error && (
               <>
-                <WatchedSummary watched={watched} />
-                <WatchedList watched={watched} onDelete={handleDeleteWatched} />
+                <ToggleButton Action={setIsOpen1}>
+                  {isOpen1 ? "–" : "+"}
+                </ToggleButton>
+                {isOpen1 && (
+                  <MovieList movies={movies} setSelectedID={setSelectedID} />
+                )}
               </>
-            ))}
-        </Box>
-      </Main>
-    </>
+            )}
+
+            {error && <ErrorMessage message={error} />}
+          </Box>
+          <Box>
+            <ToggleButton Action={setIsOpen2}>
+              {isOpen2 ? "–" : "+"}
+            </ToggleButton>
+            {isOpen2 &&
+              (selectedID ? (
+                <SelectedMovie
+                  id={selectedID}
+                  onCloseMovie={handleCloseMovie}
+                  handleWatched={handleWatched}
+                  watched={watched}
+                />
+              ) : (
+                <>
+                  <WatchedSummary watched={watched} />
+                  <WatchedList
+                    watched={watched}
+                    onDelete={handleDeleteWatched}
+                  />
+                </>
+              ))}
+          </Box>
+        </Main>
+      </>
   );
 }
 

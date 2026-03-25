@@ -6,19 +6,25 @@ export function SelectedMovie({
   id,
   onCloseMovie,
   handleWatched,
-  setUserRating,
-  userRating,
+  watched,
 }) {
-  const [movie, setMovie] = useState("");
+  const [movie, setMovie] = useState({});
   const [isLoading, setIsLoading] = useState(false);
+  const [userRating, setUserRating] = useState("");
+
   const countRef = useRef(0);
 
   useEffect(
     function () {
-      countRef.current = countRef.current + 1;
+      if (userRating) countRef.current = countRef.current + 1;
     },
-    [useRef]
+    [userRating]
   );
+
+  const isWatched = watched.map((movie) => movie.imdbID).includes(id);
+  const watchedUserRating = watched.find(
+    (movie) => movie.imdbID === id
+  )?.userRating;
 
   useEffect(
     function () {
@@ -105,16 +111,23 @@ export function SelectedMovie({
 
           <section>
             <div className="rating">
-              <StarRating
-                maxRating={10}
-                size={24}
-                onSetRating={setUserRating}
-              />
-              {userRating > 0 && (
-                <button className="btn-add" onClick={handleAdd}>
-                  {" "}
-                  + Add to List
-                </button>
+              {!isWatched ? (
+                <>
+                  <StarRating
+                    maxRating={10}
+                    size={24}
+                    onSetRating={setUserRating}
+                  />
+                  {userRating > 0 && (
+                    <button className="btn-add" onClick={handleAdd}>
+                      + Add to List
+                    </button>
+                  )}
+                </>
+              ) : (
+                <p>
+                  You rated this movie {watchedUserRating} <span>⭐️</span>
+                </p>
               )}
             </div>
             <p>

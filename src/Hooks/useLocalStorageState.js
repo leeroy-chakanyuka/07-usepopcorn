@@ -1,14 +1,12 @@
 import React, { useState } from "react";
 import { useEffect } from "react";
 
-export function useLocalStorageState(initState, key) {
-  // get the data from local storage on mount / init
+export function useLocalStorageState(key, initialState) {
   const [value, setValue] = useState(function () {
     const storedValue = localStorage.getItem(key);
-    return JSON.parse(storedValue) ?? [];
+    return storedValue ? JSON.parse(storedValue) : initialState;
   });
 
-  // this is what refreshes that local storage to act like state,
   useEffect(
     function () {
       localStorage.setItem(key, JSON.stringify(value));
@@ -16,6 +14,5 @@ export function useLocalStorageState(initState, key) {
     [value, key]
   );
 
-  const x = localStorage.getItem("watched");
-  return JSON.parse(x) ?? [];
+  return [value, setValue];
 }
